@@ -1,0 +1,5 @@
+# private / personal data
+*.pdf
+*.json
+private/
+!logo.png

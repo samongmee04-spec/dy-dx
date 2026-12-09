@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dy/dx — Home</title>
+<meta name="claude:search" content="dy/dx is a home page for three small tools: a PDF toolkit, a quotation signing page, and a company car booking form. Black or cream, with hazard-yellow angled buttons under the logo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<style>
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{
+  min-height:100vh;min-height:100dvh;margin:0;
+  font-family:'IBM Plex Sans Thai',system-ui,sans-serif;
+  display:flex;flex-direction:column;
+}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;padding:9vh 22px 36px}
+.logo{width:min(340px,68vw);height:auto;display:block}
+.logo-plate{display:inline-block;padding:10px 16px;line-height:0}
+.tiles{margin-top:clamp(36px,9vh,90px);display:flex;gap:clamp(18px,3vw,40px);flex-wrap:wrap;justify-content:center}
+.tile{
+  position:relative;
+  width:clamp(130px,15vw,168px);aspect-ratio:1/1;
+  background:#ffc41f;color:#0b0b0a;text-decoration:none;
+  clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px;text-align:center;
+  transition:transform .18s ease,background .18s ease,color .18s ease;
+}
+.tile::after{
+  content:'';position:absolute;inset:8px;pointer-events:none;
+  border:1px solid rgba(11,11,10,.35);
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+}
+.tile:hover{transform:translateY(-5px);background:var(--ink);color:var(--bg)}
+.tile:hover::after{border-color:#ffc41f}
+.tile:focus-visible{outline:3px solid #ffc41f;outline-offset:6px}
+.code{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;opacity:.8}
+.tile b{font-family:'Prompt',sans-serif;font-weight:700;font-size:clamp(21px,2.5vw,27px);line-height:1.1}
+.tile small{font-size:12px;line-height:1.5;max-width:16ch;opacity:.85}
+.hint{margin-top:42px;color:var(--mut);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-align:center;text-transform:uppercase}
+@media (max-width:560px){.stage{padding-top:6vh}.tiles{gap:14px}}
+</style>
+</head>
+<body>
+
+<nav class="dx-bar" aria-label="เมนู"><span></span><button class="dx-theme" type="button" data-dx-theme>ดำ / ครีม</button></nav>
+
+<main class="stage">
+  <div class="logo-plate"><img class="logo" src="logo.png" alt="dy/dx"></div>
+
+  <nav class="tiles" aria-label="เมนูหลัก">
+    <a class="tile" href="pdf.html">
+      <span class="code">01 // PDF</span>
+      <b>PDF</b>
+      <small>รูป → PDF · รวม / แยก · บีบขนาด</small>
+    </a>
+    <a class="tile" href="sign.html">
+      <span class="code">02 // SIGN</span>
+      <b>Sign</b>
+      <small>เซ็นใบเสนอราคา บนไฟล์ PDF</small>
+    </a>
+    <a class="tile" href="car.html">
+      <span class="code">03 // CAR</span>
+      <b>Car Form</b>
+      <small>ฟอร์มขอใช้รถยนต์ส่วนกลาง GA-Car001</small>
+    </a>
+  </nav>
+
+  <p class="hint">ทำงานในเบราว์เซอร์ของคุณ · ไฟล์ไม่ถูกอัปโหลดไปไหน</p>
+</main>
+
+<script src="theme.js"></script>
+</body>
+</html>

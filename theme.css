@@ -1,0 +1,137 @@
+/* dy/dx shared theme: black and cream, with hazard yellow as the accent. Loaded last on every page. */
+
+/* ---- black (default) ---- */
+:root:root:root,
+:root:root:root[data-theme] {
+  --bg: #0b0b0a;
+  --ink: #f4f1e8;
+  --mut: #9f9a8a;
+  --line: rgba(244, 241, 232, .14);
+  --panel: #161513;
+  --soft: #1f1e1b;
+  --surface: #161513;
+  --plate: #000000;
+  --acc: #ffc41f;
+  --acc-2: #ffd55a;
+  --acc-soft: rgba(255, 196, 31, .14);
+  --accent: #ffc41f;
+  --accent-ink: #0b0b0a;
+  --accent-soft: rgba(255, 196, 31, .14);
+  --band: #000000;
+  --muted: #9f9a8a;
+  --ok: #ffc41f;
+  --warn: #ffc41f;
+  --warn-soft: rgba(255, 196, 31, .12);
+  --danger: #ff6a3d;
+  color-scheme: dark;
+}
+
+/* ---- cream ---- */
+body.cream {
+  --bg: #efe8d6;
+  --ink: #15130f;
+  --mut: #5b5545;
+  --line: rgba(21, 19, 15, .16);
+  --panel: #f8f3e6;
+  --soft: #e9e1c9;
+  --surface: #f8f3e6;
+  --plate: #000000;
+  --acc-soft: rgba(255, 196, 31, .3);
+  --accent-soft: rgba(255, 196, 31, .3);
+  --band: #15130f;
+  --ok: #15130f;
+  --warn: #15130f;
+  --warn-soft: rgba(21, 19, 15, .08);
+  color-scheme: light;
+}
+
+html, body { background: var(--bg); color: var(--ink); }
+
+/* hazard stripe along the top edge */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 5px;
+  z-index: 9998;
+  background: repeating-linear-gradient(-45deg, #ffc41f 0 14px, #000 14px 28px);
+  pointer-events: none;
+}
+
+/* ---- shared top bar: home button on the left, theme switch on the right ---- */
+.dx-bar {
+  position: relative;
+  z-index: 9997;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 64px;
+  padding: 0 16px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.dx-back {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--acc);
+  color: #0b0b0a;
+  font: 700 17px/1 'Prompt', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.dx-back:hover { background: var(--acc-2); }
+.dx-back:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.dx-theme {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: 500 12px/1 'JetBrains Mono', ui-monospace, monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.dx-theme:hover { border-color: var(--acc); color: var(--acc); }
+
+/* the logo is a white-on-black image, so it always sits on a black plate */
+.logo-plate { background: #000 !important; }
+
+/* ---- quote sign ---- */
+.brand .logo {
+  background: linear-gradient(135deg, #ffc41f, #e6a300);
+  color: #0b0b0a;
+  box-shadow: 0 0 0 1px rgba(255, 196, 31, .45), 0 0 18px rgba(255, 196, 31, .25);
+}
+.btn.primary { color: #0b0b0a; }
+.btn.primary:hover { background: var(--acc-2); border-color: var(--acc-2); }
+.empty .card,
+.addbar,
+.sigpop,
+.busy .bx,
+.btn,
+.tpl .tn,
+.seg button,
+.f input[type=number],
+.f select,
+.f textarea,
+.f input[type=text],
+.cr input[type=color] { background: var(--panel); }
+.addbar,
+.sigpop { border-color: var(--line); }
+
+/* ---- car booking form ---- */
+.bar {
+  background: var(--band);
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent);
+  letter-spacing: .02em;
+}
+.seg input:checked + span { background: var(--accent); color: #0b0b0a; }
+button.primary { color: #0b0b0a; }

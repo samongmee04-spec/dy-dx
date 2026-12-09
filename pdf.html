@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dy/dx — PDF Tools</title>
+<meta name="claude:search" content="dy/dx is a free PDF toolkit that runs in the browser. Turn JPG and PNG images into one PDF, merge several PDFs, split a PDF by page or range, and compress PDF file size. Styled like a sci-fi spaceship interface in charcoal, cream and orange.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Sans+Thai:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<style>
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+:root{--bg:#3b3b3b;--ink:#d9d2c7;--acc:#ff3b00;--mid:#9a958d;--line:rgba(217,210,199,.2);--panel:#454545;--plate:#ffffff}
+body.cream{--bg:#d6cfc4;--ink:#3b3b3b;--line:rgba(59,59,59,.22);--panel:#e2dcd2;--mid:#6f6a62;--plate:#ffffff}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Thai',Archivo,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:26px 22px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.logo-plate{background:var(--plate);padding:12px 18px;display:inline-flex;align-items:center;line-height:0}
+.logo{height:64px;width:auto;display:block}
+.hud{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mid);text-align:right;line-height:1.7}
+.toggle{margin-top:8px;background:none;border:1px solid var(--line);color:var(--ink);padding:6px 10px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.hero{margin:40px 0 26px;display:grid;grid-template-columns:1fr 220px;gap:24px;align-items:end}
+.hero h1{margin:0;font-family:Archivo,sans-serif;font-weight:900;font-stretch:125%;font-size:clamp(36px,6.2vw,72px);line-height:.92;text-transform:uppercase}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.hero p{margin:16px 0 0;font-size:16px;line-height:1.75;max-width:560px}
+.bars{display:flex;gap:4px;align-items:flex-end;height:44px;justify-content:flex-end}
+.bars i{display:block;width:10px;background:var(--ink)}
+.bars i:nth-child(n+5){opacity:.35}
+.chev{display:flex;flex-direction:column;align-items:flex-end;margin-top:14px}
+.chev b{display:block;width:22px;height:22px;border-right:6px solid var(--acc);border-bottom:6px solid var(--acc);transform:rotate(45deg);margin:-9px 0}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line)}
+.tab{background:none;border:0;border-right:1px solid var(--line);padding:18px 18px 16px;text-align:left;color:var(--ink);cursor:pointer;font-family:Archivo,sans-serif;font-weight:800;font-stretch:112%;text-transform:uppercase;font-size:18px}
+.tab:last-child{border-right:0}
+.tab small{display:block;font-family:'JetBrains Mono',monospace;font-weight:400;font-size:11px;letter-spacing:.08em;color:var(--mid);margin-bottom:6px}
+.tab[aria-selected=true]{background:var(--acc);color:#111}
+.tab[aria-selected=true] small{color:#111}
+.tab:focus-visible{outline:2px solid var(--acc);outline-offset:-4px}
+.panel{display:none;background:var(--panel);border:1px solid var(--line);border-top:0;padding:26px}
+.panel.on{display:block}
+.panel h2{margin:0 0 6px;font-family:Archivo,sans-serif;font-weight:900;font-stretch:118%;text-transform:uppercase;font-size:24px}
+.lead{margin:0 0 18px;color:var(--mid);font-size:14px;line-height:1.7}
+.drop{position:relative;border:2px dashed var(--line);padding:34px 18px;text-align:center;cursor:pointer;transition:border-color .15s}
+.drop:hover,.drop.over{border-color:var(--acc)}
+.drop strong{display:block;font-family:Archivo,sans-serif;font-stretch:112%;font-weight:800;text-transform:uppercase;font-size:17px;margin-bottom:6px}
+.drop span{font-size:14px;color:var(--mid)}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+ul.list{list-style:none;margin:16px 0 0;padding:0}
+ul.list li{display:grid;grid-template-columns:56px 1fr auto auto;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.thumb{width:56px;height:56px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mid);overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fmeta{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--mid);white-space:nowrap}
+.ctrls button{background:none;border:1px solid var(--line);color:var(--ink);width:32px;height:32px;margin-left:4px;cursor:pointer;font-size:14px}
+.ctrls button:hover{border-color:var(--acc);color:var(--acc)}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:20px}
+.field{display:flex;flex-direction:column;gap:6px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mid)}
+select,input[type=text]{background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:11px 12px;font:inherit;font-size:15px;min-width:200px}
+.btn{background:var(--acc);color:#111;border:0;padding:14px 24px;font-family:Archivo,sans-serif;font-weight:800;font-stretch:112%;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;font-size:15px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.seg{display:inline-flex;border:1px solid var(--line)}
+.seg button{background:none;border:0;color:var(--ink);padding:10px 14px;font-family:'IBM Plex Sans Thai',sans-serif;font-size:14px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--acc);color:#111}
+.info{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--mid);margin-top:14px;letter-spacing:.04em}
+.msg{margin-top:16px;font-family:'JetBrains Mono',monospace;font-size:12px;min-height:18px;letter-spacing:.04em;line-height:1.6}
+.msg.err{color:var(--acc)}
+.prog{height:6px;background:var(--line);margin-top:14px;display:none}
+.prog i{display:block;height:100%;width:0;background:var(--acc)}
+.note{margin-top:18px;font-size:13px;color:var(--mid);line-height:1.7;border-left:3px solid var(--acc);padding-left:12px}
+footer{margin-top:34px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mid)}
+@media(max-width:720px){
+ .hero{grid-template-columns:1fr}
+ .bars,.chev{align-items:flex-start;justify-content:flex-start}
+ .tabs{grid-template-columns:1fr}
+ .tab{border-right:0;border-bottom:1px solid var(--line)}
+ ul.list li{grid-template-columns:44px 1fr auto}
+ .thumb{width:44px;height:44px}
+ .fmeta{display:none}
+ select,input[type=text]{min-width:0;width:100%}
+ .logo{height:48px}
+}
+</style>
+<link rel="stylesheet" href="theme.css"></head>
+<body>
+<nav class="dx-bar" aria-label="เมนู"><a class="dx-back" href="index.html">← หน้าแรก</a><button class="dx-theme" type="button" data-dx-theme>ดำ / ครีม</button></nav><div class="wrap">
+
+<header>
+  <div class="logo-plate"><img class="logo" src="logo.png" alt="dy/dx"></div>
+  <div class="hud">serial no. sbxr-dy.dx/01<br>pdf toolkit · standard equipment<br></div>
+</header>
+
+<section class="hero">
+  <div>
+    <h1>PDF<em>/</em>Tools<br>ทำในเครื่องคุณ</h1>
+    <p>รวมรูปเป็น PDF รวมและแยกไฟล์ และบีบขนาดไฟล์ ไฟล์ของคุณไม่ถูกส่งขึ้นเซิร์ฟเวอร์ ฟรี ไม่ต้องสมัคร</p>
+  </div>
+  <div>
+    <div class="bars" aria-hidden="true"><i style="height:14px"></i><i style="height:22px"></i><i style="height:30px"></i><i style="height:40px"></i><i style="height:26px"></i><i style="height:18px"></i></div>
+    <div class="chev" aria-hidden="true"><b></b><b></b></div>
+  </div>
+</section>
+
+<nav class="tabs" role="tablist">
+  <button class="tab" type="button" role="tab" aria-selected="true" data-p="p-img"><small>01 // image → pdf</small>รูป → PDF</button>
+  <button class="tab" type="button" role="tab" aria-selected="false" data-p="p-ms"><small>02 // merge · split</small>รวม / แยก PDF</button>
+  <button class="tab" type="button" role="tab" aria-selected="false" data-p="p-cmp"><small>03 // compress</small>บีบขนาด PDF</button>
+</nav>
+
+<!-- 01 IMAGE -> PDF -->
+<section class="panel on" id="p-img" role="tabpanel">
+  <h2>รูป → PDF</h2>
+  <p class="lead">เลือกหลายรูป (JPG / PNG) แล้วจัดลำดับได้ จากนั้นรวมเป็น PDF ไฟล์เดียว</p>
+  <label class="drop" id="imgDrop">
+    <strong>วางรูปที่นี่ หรือคลิกเพื่อเลือก</strong>
+    <span>JPG · PNG · เลือกได้หลายไฟล์</span>
+    <input type="file" id="imgIn" accept="image/jpeg,image/png" multiple>
+  </label>
+  <ul class="list" id="imgList"></ul>
+  <div class="row">
+    <label class="field">ขนาดหน้า
+      <select id="imgSize">
+        <option value="fit">พอดีกับรูป</option>
+        <option value="a4">A4</option>
+        <option value="letter">Letter</option>
+      </select>
+    </label>
+    <button class="btn" id="imgGo" type="button" disabled>รวมเป็น PDF</button>
+  </div>
+  <div class="msg" id="imgMsg"></div>
+</section>
+
+<!-- 02 MERGE / SPLIT -->
+<section class="panel" id="p-ms" role="tabpanel">
+  <h2>รวม / แยก PDF</h2>
+  <p class="lead">ไม่ได้เลือกโหมดเดียว ใช้ปุ่มด้านล่างสลับระหว่างรวมและแยกได้เลย</p>
+  <div class="seg" id="msMode" style="margin-bottom:20px">
+    <button type="button" aria-pressed="true" data-v="merge">รวมหลายไฟล์</button>
+    <button type="button" aria-pressed="false" data-v="split">แยกไฟล์</button>
+  </div>
+
+  <div id="msMerge">
+    <label class="drop" id="mergeDrop">
+      <strong>วาง PDF หลายไฟล์ที่นี่</strong>
+      <span>ลากจัดลำดับได้ด้วยปุ่ม ↑ ↓</span>
+      <input type="file" id="mergeIn" accept="application/pdf,.pdf" multiple>
+    </label>
+    <ul class="list" id="mergeList"></ul>
+    <div class="row"><button class="btn" id="mergeGo" type="button" disabled>รวม PDF</button></div>
+    <div class="msg" id="mergeMsg"></div>
+  </div>
+
+  <div id="msSplit" hidden>
+    <label class="drop" id="splitDrop">
+      <strong>วาง PDF ไฟล์เดียวที่นี่</strong>
+      <span>เลือกแยกทุกหน้า หรือระบุช่วงหน้า</span>
+      <input type="file" id="splitIn" accept="application/pdf,.pdf">
+    </label>
+    <div class="info" id="splitInfo">ยังไม่ได้เลือกไฟล์</div>
+    <div class="row">
+      <div class="seg" id="splitModeSeg">
+        <button type="button" aria-pressed="true" data-v="all">ทุกหน้า</button>
+        <button type="button" aria-pressed="false" data-v="range">กำหนดช่วง</button>
+      </div>
+      <label class="field" id="rangeWrap" style="display:none">ช่วงหน้า
+        <input type="text" id="rangeIn" placeholder="1-3, 5, 8-10">
+      </label>
+    </div>
+    <div class="row"><button class="btn" id="splitGo" type="button" disabled>แยก PDF</button></div>
+    <div class="note">ถ้าได้หลายไฟล์ ระบบจะรวมเป็นไฟล์ .zip ให้หนึ่งไฟล์</div>
+    <div class="msg" id="splitMsg"></div>
+  </div>
+</section>
+
+<!-- 03 COMPRESS -->
+<section class="panel" id="p-cmp" role="tabpanel">
+  <h2>บีบขนาด PDF</h2>
+  <p class="lead">ทำงานในเบราว์เซอร์ เรนเดอร์ทีละหน้าเป็นภาพแล้วบีบใหม่ ไฟล์ที่มีรูปหรือสแกนจะลดขนาดได้มาก</p>
+  <label class="drop" id="cmpDrop">
+    <strong>วาง PDF ไฟล์เดียวที่นี่</strong>
+    <span>ไฟล์ที่ใหญ่มากอาจใช้เวลาสักครู่</span>
+    <input type="file" id="cmpIn" accept="application/pdf,.pdf">
+  </label>
+  <div class="info" id="cmpInfo">ยังไม่ได้เลือกไฟล์</div>
+  <div class="row">
+    <div class="seg" id="cmpLevel">
+      <button type="button" aria-pressed="false" data-v="hi">คุณภาพสูง</button>
+      <button type="button" aria-pressed="true" data-v="mid">สมดุล</button>
+      <button type="button" aria-pressed="false" data-v="lo">เล็กสุด</button>
+    </div>
+    <button class="btn" id="cmpGo" type="button" disabled>บีบ PDF</button>
+  </div>
+  <div class="prog" id="cmpProg"><i></i></div>
+  <div class="info" id="cmpResult"></div>
+  <div class="note">หน้าที่เป็นตัวอักษรจะกลายเป็นภาพ จึงค้นหาข้อความในไฟล์ใหม่ไม่ได้ ถ้าต้องการเก็บข้อความไว้ ให้เลือกคุณภาพสูง</div>
+  <div class="msg" id="cmpMsg"></div>
+</section>
+
+<footer>
+  <span>dy/dx · pdf toolkit</span>
+  <span>ฟรี · ไม่มีโฆษณา · ไม่อัปโหลดไฟล์</span>
+</footer>
+
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const S = { img: [], mer: [], spl: null, cmp: null, msMode: 'merge', splitMode: 'all', lvl: 'mid' };
+
+/* ---------- helpers ---------- */
+function fmtKB(n){ return n < 1048576 ? (n/1024).toFixed(0)+' KB' : (n/1048576).toFixed(2)+' MB'; }
+function stamp(){ return new Date().toISOString().slice(0,10); }
+function msg(el, text, cls){ el.textContent = text; el.className = 'msg ' + (cls||''); }
+function mkBtn(t, fn){ const b = document.createElement('button'); b.type='button'; b.textContent=t; b.addEventListener('click', fn); return b; }
+function seg(el, cb){
+  el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x===b)));
+    cb(b.dataset.v);
+  }));
+}
+function setupDrop(drop, input, handle){
+  input.addEventListener('change', () => { handle([...input.files]); input.value=''; });
+  ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => handle([...e.dataTransfer.files]));
+}
+function renderList(ul, arr, onChange){
+  ul.innerHTML = '';
+  arr.forEach((it, i) => {
+    const li = document.createElement('li');
+    const th = document.createElement('span'); th.className = 'thumb';
+    if (it.thumb) { const im = new Image(); im.src = it.thumb; im.alt=''; th.append(im); } else th.textContent = 'PDF';
+    const nm = document.createElement('span'); nm.className='fname'; nm.textContent = String(i+1).padStart(2,'0') + '  ' + it.file.name;
+    const mt = document.createElement('span'); mt.className='fmeta'; mt.textContent = fmtKB(it.file.size);
+    const c = document.createElement('span'); c.className='ctrls';
+    c.append(
+      mkBtn('↑', () => { if (i>0) { [arr[i-1], arr[i]] = [arr[i], arr[i-1]]; onChange(); } }),
+      mkBtn('↓', () => { if (i<arr.length-1) { [arr[i+1], arr[i]] = [arr[i], arr[i+1]]; onChange(); } }),
+      mkBtn('×', () => { arr.splice(i,1); onChange(); })
+    );
+    li.append(th, nm, mt, c); ul.append(li);
+  });
+}
+
+/* ---------- download via capability (null outside a capable view) ---------- */
+const ERR = {
+  rejected_extension:'นามสกุลไฟล์นี้ไม่รองรับ', too_large:'ไฟล์ใหญ่เกินไป', declined:'ยกเลิกการบันทึก',
+  rate_limited:'รอสักครู่แล้วลองใหม่', not_granted:'ยังไม่ได้รับสิทธิ์บันทึกไฟล์',
+  host_unavailable:'แอปนี้บันทึกไฟล์ไม่ได้ ลองเปิดในเบราว์เซอร์', unavailable:'บันทึกไฟล์ไม่พร้อมในหน้านี้'
+};
+const dlReady = (async () => { try { return await window.claude.use('downloads'); } catch(e) { return null; } })();
+async function save(blob, name, el){
+  const d = await dlReady;
+  if (!d) {
+    if (window.claude) { msg(el, 'บันทึกไฟล์ไม่พร้อมในหน้านี้', 'err'); return false; }
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    msg(el, 'ดาวน์โหลด · ' + name + ' · ' + fmtKB(blob.size), ''); return true;
+  }
+  try {
+    await d.save({ filename: name, data: blob });
+    msg(el, 'บันทึกแล้ว · ' + name + ' · ' + fmtKB(blob.size), '');
+    return true;
+  } catch(e) {
+    msg(el, ERR[e && e.code] || 'บันทึกไม่สำเร็จ', 'err');
+    return false;
+  }
+}
+
+/* ---------- tabs & theme ---------- */
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', String(x===t)));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id===t.dataset.p));
+}));
+
+
+/* ---------- 01 image -> pdf ---------- */
+function refreshImg(){
+  renderList($('#imgList'), S.img, refreshImg);
+  $('#imgGo').disabled = S.img.length === 0;
+}
+function addImgs(files){
+  const ok = files.filter(f => /image\/(jpeg|png)/.test(f.type));
+  ok.forEach(f => S.img.push({ file: f, thumb: URL.createObjectURL(f) }));
+  if (ok.length < files.length) msg($('#imgMsg'), 'ข้ามไฟล์ที่ไม่ใช่ JPG/PNG ' + (files.length-ok.length) + ' ไฟล์', 'err');
+  refreshImg();
+}
+setupDrop($('#imgDrop'), $('#imgIn'), addImgs);
+
+async function imagesToPdf(items, size){
+  const doc = await PDFLib.PDFDocument.create();
+  for (const { file } of items) {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const img = file.type === 'image/png' ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
+    if (size === 'fit') {
+      const page = doc.addPage([img.width, img.height]);
+      page.drawImage(img, { x:0, y:0, width:img.width, height:img.height });
+    } else {
+      const [W,H] = size === 'a4' ? [595.28, 841.89] : [612, 792];
+      const page = doc.addPage([W,H]);
+      const m = 28, s = Math.min((W-2*m)/img.width, (H-2*m)/img.height);
+      const w = img.width*s, h = img.height*s;
+      page.drawImage(img, { x:(W-w)/2, y:(H-h)/2, width:w, height:h });
+    }
+  }
+  return new Blob([await doc.save()], { type:'application/pdf' });
+}
+$('#imgGo').addEventListener('click', async () => {
+  const btn = $('#imgGo'), el = $('#imgMsg');
+  btn.disabled = true; msg(el, 'กำลังสร้าง PDF…');
+  try {
+    const blob = await imagesToPdf(S.img, $('#imgSize').value);
+    await save(blob, 'images-' + stamp() + '.pdf', el);
+  } catch(e) { msg(el, 'ผิดพลาด: ' + e.message, 'err'); }
+  btn.disabled = S.img.length === 0;
+});
+
+/* ---------- 02 merge / split ---------- */
+seg($('#msMode'), v => {
+  S.msMode = v;
+  $('#msMerge').hidden = v !== 'merge';
+  $('#msSplit').hidden = v !== 'split';
+});
+function isPdf(f){ return f.type === 'application/pdf' || /\.pdf$/i.test(f.name); }
+
+function refreshMerge(){
+  renderList($('#mergeList'), S.mer, refreshMerge);
+  $('#mergeGo').disabled = S.mer.length < 2;
+}
+function addMerge(files){
+  const ok = files.filter(isPdf);
+  ok.forEach(f => S.mer.push({ file: f }));
+  if (ok.length < files.length) msg($('#mergeMsg'), 'ข้ามไฟล์ที่ไม่ใช่ PDF', 'err');
+  refreshMerge();
+}
+setupDrop($('#mergeDrop'), $('#mergeIn'), addMerge);
+
+$('#mergeGo').addEventListener('click', async () => {
+  const btn = $('#mergeGo'), el = $('#mergeMsg');
+  btn.disabled = true; msg(el, 'กำลังรวม…');
+  try {
+    const out = await PDFLib.PDFDocument.create();
+    for (const { file } of S.mer) {
+      const src = await PDFLib.PDFDocument.load(await file.arrayBuffer(), { ignoreEncryption:true });
+      (await out.copyPages(src, src.getPageIndices())).forEach(p => out.addPage(p));
+    }
+    const blob = new Blob([await out.save()], { type:'application/pdf' });
+    await save(blob, 'merged-' + stamp() + '.pdf', el);
+  } catch(e) { msg(el, 'ผิดพลาด: ' + e.message, 'err'); }
+  btn.disabled = S.mer.length < 2;
+});
+
+seg($('#splitModeSeg'), v => {
+  S.splitMode = v;
+  $('#rangeWrap').style.display = v === 'range' ? 'flex' : 'none';
+});
+
+let splitBytes = null;
+async function setSplitFile(files){
+  const f = files.filter(isPdf)[0];
+  if (!f) { msg($('#splitMsg'), 'กรุณาเลือกไฟล์ PDF', 'err'); return; }
+  try {
+    splitBytes = new Uint8Array(await f.arrayBuffer());
+    const doc = await PDFLib.PDFDocument.load(splitBytes, { ignoreEncryption:true });
+    S.spl = { file:f, n: doc.getPageCount() };
+    $('#splitInfo').textContent = f.name + ' · ' + S.spl.n + ' หน้า · ' + fmtKB(f.size);
+    $('#splitGo').disabled = false;
+    msg($('#splitMsg'), '');
+  } catch(e) {
+    S.spl = null; $('#splitGo').disabled = true;
+    msg($('#splitMsg'), 'อ่านไฟล์ไม่ได้: ' + e.message, 'err');
+  }
+}
+setupDrop($('#splitDrop'), $('#splitIn'), setSplitFile);
+
+function parseRanges(str, n){
+  const parts = str.split(',').map(s => s.trim()).filter(Boolean);
+  if (!parts.length) throw new Error('กรุณาใส่ช่วงหน้า เช่น 1-3, 5');
+  return parts.map(p => {
+    const m = p.match(/^(\d+)\s*(?:-\s*(\d+))?$/);
+    if (!m) throw new Error('รูปแบบไม่ถูกต้อง: ' + p);
+    const a = +m[1], b = m[2] ? +m[2] : a;
+    if (a < 1 || b > n || a > b) throw new Error('ช่วงหน้าไม่ถูกต้อง: ' + p + ' (มี ' + n + ' หน้า)');
+    return [a, b];
+  });
+}
+
+const CRC = (() => { const t = new Uint32Array(256); for (let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(u8){ let c = 0xFFFFFFFF; for (let i=0;i<u8.length;i++) c = CRC[(c^u8[i])&0xFF] ^ (c>>>8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files){
+  const enc = new TextEncoder(), parts = [], central = [];
+  let offset = 0;
+  for (const f of files) {
+    const nb = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(6,0x0800,true);
+    lh.setUint32(14,crc,true); lh.setUint32(18,size,true); lh.setUint32(22,size,true); lh.setUint16(26,nb.length,true);
+    parts.push(new Uint8Array(lh.buffer), nb, f.data);
+    const cd = new DataView(new ArrayBuffer(46));
+    cd.setUint32(0,0x02014b50,true); cd.setUint16(4,20,true); cd.setUint16(6,20,true); cd.setUint16(8,0x0800,true);
+    cd.setUint32(16,crc,true); cd.setUint32(20,size,true); cd.setUint32(24,size,true); cd.setUint16(28,nb.length,true);
+    cd.setUint32(42,offset,true);
+    central.push(new Uint8Array(cd.buffer), nb);
+    offset += 30 + nb.length + size;
+  }
+  let cdSize = 0; central.forEach(c => cdSize += c.length);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true); end.setUint16(8,files.length,true); end.setUint16(10,files.length,true);
+  end.setUint32(12,cdSize,true); end.setUint32(16,offset,true);
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type:'application/zip' });
+}
+
+$('#splitGo').addEventListener('click', async () => {
+  const btn = $('#splitGo'), el = $('#splitMsg');
+  btn.disabled = true; msg(el, 'กำลังแยก…');
+  try {
+    const n = S.spl.n;
+    const ranges = S.splitMode === 'all'
+      ? Array.from({length:n}, (_,i) => [i+1, i+1])
+      : parseRanges($('#rangeIn').value, n);
+    const src = await PDFLib.PDFDocument.load(splitBytes, { ignoreEncryption:true });
+    const base = S.spl.file.name.replace(/\.pdf$/i,'');
+    const outs = [];
+    for (const [a,b] of ranges) {
+      const d = await PDFLib.PDFDocument.create();
+      const idx = []; for (let i=a-1;i<b;i++) idx.push(i);
+      (await d.copyPages(src, idx)).forEach(p => d.addPage(p));
+      outs.push({ name: base + '-p' + a + (b>a ? '-'+b : '') + '.pdf', data: await d.save() });
+    }
+    if (outs.length === 1) {
+      await save(new Blob([outs[0].data], { type:'application/pdf' }), outs[0].name, el);
+    } else {
+      await save(makeZip(outs), base + '-split.zip', el);
+    }
+  } catch(e) { msg(el, 'ผิดพลาด: ' + e.message, 'err'); }
+  btn.disabled = !S.spl;
+});
+
+/* ---------- 03 compress ---------- */
+const PRESETS = { hi:{ scale:1.6, q:0.82 }, mid:{ scale:1.2, q:0.62 }, lo:{ scale:0.9, q:0.4 } };
+seg($('#cmpLevel'), v => { S.lvl = v; });
+
+let pdfjsP = null;
+function loadPdfJs(){
+  if (!pdfjsP) pdfjsP = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload = () => {
+      try {
+        const w = new Worker(URL.createObjectURL(new Blob(
+          ['importScripts("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js")'],
+          { type:'text/javascript' })));
+        window.pdfjsLib.GlobalWorkerOptions.workerPort = w;
+        res(window.pdfjsLib);
+      } catch(e) { rej(e); }
+    };
+    s.onerror = () => rej(new Error('โหลดตัวเรนเดอร์ PDF ไม่ได้'));
+    document.head.append(s);
+  });
+  return pdfjsP;
+}
+
+async function compressPdf(file, preset, onPage){
+  const lib = await loadPdfJs();
+  const pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const out = await PDFLib.PDFDocument.create();
+  for (let i=1; i<=pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const v1 = page.getViewport({ scale:1 });
+    const v  = page.getViewport({ scale:preset.scale });
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(v.width); cv.height = Math.round(v.height);
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0,0,cv.width,cv.height);
+    await page.render({ canvasContext: ctx, viewport: v }).promise;
+    const jpg = await new Promise(r => cv.toBlob(r, 'image/jpeg', preset.q));
+    const img = await out.embedJpg(new Uint8Array(await jpg.arrayBuffer()));
+    const p = out.addPage([v1.width, v1.height]);
+    p.drawImage(img, { x:0, y:0, width:v1.width, height:v1.height });
+    cv.width = cv.height = 0;
+    onPage(i, pdf.numPages);
+  }
+  return new Blob([await out.save()], { type:'application/pdf' });
+}
+
+async function setCmpFile(files){
+  const f = files.filter(isPdf)[0];
+  if (!f) { msg($('#cmpMsg'), 'กรุณาเลือกไฟล์ PDF', 'err'); return; }
+  S.cmp = { file:f };
+  $('#cmpInfo').textContent = f.name + ' · ' + fmtKB(f.size);
+  $('#cmpGo').disabled = false;
+  $('#cmpResult').textContent = '';
+  msg($('#cmpMsg'), '');
+}
+setupDrop($('#cmpDrop'), $('#cmpIn'), setCmpFile);
+
+$('#cmpGo').addEventListener('click', async () => {
+  const btn = $('#cmpGo'), el = $('#cmpMsg'), prog = $('#cmpProg'), bar = prog.firstElementChild, res = $('#cmpResult');
+  btn.disabled = true; prog.style.display = 'block'; bar.style.width = '0%'; res.textContent = '';
+  msg(el, 'กำลังเตรียมตัวเรนเดอร์…');
+  try {
+    const f = S.cmp.file;
+    const blob = await compressPdf(f, PRESETS[S.lvl], (i, n) => {
+      bar.style.width = (i/n*100) + '%';
+      msg(el, 'กำลังบีบหน้า ' + i + ' / ' + n);
+    });
+    const diff = Math.round((1 - blob.size / f.size) * 100);
+    res.textContent = fmtKB(f.size) + ' → ' + fmtKB(blob.size) + '  (' + (diff >= 0 ? '−' + diff + '%' : '+' + (-diff) + '%') + ')';
+    await save(blob, f.name.replace(/\.pdf$/i,'') + '-compressed.pdf', el);
+  } catch(e) { msg(el, 'ผิดพลาด: ' + e.message, 'err'); }
+  btn.disabled = !S.cmp;
+  setTimeout(() => { prog.style.display = 'none'; }, 600);
+});
+</script><script src="theme.js"></script></body>
+</html>
